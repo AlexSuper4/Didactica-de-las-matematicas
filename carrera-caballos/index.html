@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<!--
+  La carrera de caballos · Didáctica de la Estadística y del Azar
+  © 2026 Alejandro Santana Sánchez · alejandro.sanchez@ulpgc.es
+  Licencia CC BY-NC-SA 4.0 · https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es
+  Desarrollado con ayuda de IA (Claude, Anthropic).
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La carrera de caballos</title>
+<meta name="author" content="Alejandro Santana Sánchez">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: feria de colegio, para proyectar en clase: grande, claro y con emoción.
+   IDEA: un hipódromo de feria con calles de arena y césped, y dos dados enormes.
+   PICTURE: la pista con los 12 caballos ocupa el centro; los dados mandan.
+   COLOUR and TYPE: verde césped, arena, azul océano y amarillo plátano; Baloo 2 + Nunito.
+   LAYOUT: pista a la izquierda, dados y botones a la derecha; debajo, apuestas, resultados y la explicación. */
+:root{color-scheme:light dark;--bg:light-dark(#FFF7EA,#0B1B29);--card:light-dark(#FFFFFF,#13293D);--ink:light-dark(#13293D,#F4F1EA);--soft:light-dark(#4A5B6B,#BFD0DC);--turf:#2E8B57;--turfD:#1F6B42;--sand:light-dark(#F3E3C3,#3B3326);--line:light-dark(#E6D7BC,#28435A);--sun:#F2B705;--coral:#E4573F;--ocean:#0B3954}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;font-weight:800;cursor:pointer;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 18px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.go{background:var(--sun);border-color:var(--sun);color:#13293D;font-size:22px}
+.pri{background:var(--ocean);border-color:var(--ocean);color:#fff}
+header{background:var(--turfD);color:#FFF7EA;padding:18px max(4vw,16px)}
+.hrow{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(30px,4.4vw,48px)}
+header p{margin:4px 0 0;color:#D6EEDF;max-width:62ch}
+header label{font-weight:800;display:flex;gap:8px;align-items:center}
+header select{font:inherit;min-height:44px;border-radius:12px;border:0;padding:4px 10px}
+main{max-width:1320px;margin:0 auto;padding:20px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 6px 0 var(--line)}
+.pista{background:var(--turf);padding:12px;border-radius:22px;box-shadow:0 6px 0 var(--turfD)}
+.lane{display:grid;grid-template-columns:44px 1fr 40px;align-items:center;gap:8px;height:clamp(34px,4.6vh,46px)}
+.lane+.lane{margin-top:5px}
+.num{font:800 22px "Baloo 2",system-ui,sans-serif;color:#FFF7EA;text-align:center}
+.track{position:relative;height:100%;border-radius:10px;background:var(--sand);overflow:hidden}
+.track i{position:absolute;top:0;bottom:0;width:2px;background:light-dark(#E0CBA2,#4A4030)}
+.horse{position:absolute;top:50%;left:0;width:clamp(30px,3.8vh,40px);height:clamp(30px,3.8vh,40px);transform:translate(0,-50%);transition:left .45s cubic-bezier(.3,1.4,.6,1);border-radius:50% 50% 50% 12%;display:grid;place-items:center;color:#fff;font:800 16px "Baloo 2",system-ui,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.horse.win{outline:4px solid var(--sun);outline-offset:2px}
+.flag{font:800 13px Nunito,system-ui,sans-serif;color:#FFF7EA;text-align:center;line-height:1.1}
+.side{display:grid;gap:16px}
+.dice{display:flex;gap:16px;justify-content:center;align-items:center;margin:4px 0 10px}
+.die{width:clamp(84px,9vw,112px);height:clamp(84px,9vw,112px)}
+.die.roll{animation:roll .4s ease-out}
+@keyframes roll{from{transform:rotate(-200deg) scale(.6);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.die.roll{animation:none}.horse{transition:none}}
+.suma{text-align:center;font:800 26px "Baloo 2",system-ui,sans-serif;margin:0}
+.suma b{font-size:44px;color:var(--coral)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.msg{min-height:30px;text-align:center;font-weight:800;margin:10px 0 0}
+.msg.win{background:light-dark(#FFF1C2,#3D3209);border-radius:14px;padding:10px}
+.log{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;max-height:96px;overflow:auto}
+.log span{min-width:34px;padding:2px 6px;border-radius:8px;background:var(--bg);border:1px solid var(--line);text-align:center;font-weight:700;font-size:15px}
+.tabs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.tabs button[aria-selected=true]{background:var(--ocean);border-color:var(--ocean);color:#fff}
+.panel{grid-column:1/-1}
+.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.chips button{display:grid;gap:0;padding:6px}.chips b{font:800 26px "Baloo 2",system-ui,sans-serif}.chips small{color:var(--soft);font-weight:700}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:36px minmax(0,1fr) 160px;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
+.bar b{font:800 18px "Baloo 2",system-ui,sans-serif;text-align:right}
+.bar i{position:relative;height:22px;border-radius:7px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.bar em{position:absolute;inset:0 auto 0 0;background:var(--turf);border-radius:6px;transition:width .3s}
+.bar u{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--coral)}
+.bar span{font-size:15px;color:var(--soft)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.cap{color:var(--soft);font-size:15px;margin:6px 0 0}
+.g36{display:grid;grid-template-columns:repeat(7,minmax(0,52px));gap:4px}
+.g36 b,.g36 span{height:44px;display:grid;place-items:center;border-radius:8px;font-weight:800}
+.g36 b{color:var(--soft)}
+.g36 span{color:#13293D}
+.lead{max-width:70ch}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 28px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div>
+      <h1>La carrera de caballos</h1>
+      <p>Doce caballos, dos dados. Avanza el caballo que coincide con la suma. ¿Por cuál apuestan?</p>
+    </div>
+    <label>Casillas hasta la meta <select id="meta"><option>5</option><option selected>6</option><option>8</option><option>10</option></select></label>
+  </div>
+</header>
+<main>
+  <section class="pista" aria-label="Pista de carreras" id="pista"></section>
+  <div class="side">
+    <section class="card" aria-label="Dados">
+      <div class="dice"><svg class="die" id="d1" viewBox="0 0 100 100" aria-hidden="true"></svg><svg class="die" id="d2" viewBox="0 0 100 100" aria-hidden="true"></svg></div>
+      <p class="suma" id="suma" aria-live="polite">Pulsen «Lanzar» para empezar</p>
+      <div class="acts"><button class="go" id="bLanzar">Lanzar los dados</button></div>
+      <div class="acts"><button id="bAuto">Lanzar hasta que gane uno</button><button id="bNueva">Nueva carrera</button></div>
+      <p class="msg" id="msg" role="status"></p>
+      <p class="cap">Tiradas de esta carrera: <b id="nT">0</b></p>
+      <div class="log" id="log" aria-label="Sumas de esta carrera"></div>
+    </section>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Apartados">
+    <button role="tab" aria-selected="true" data-p="apuestas">1. Apuestas</button>
+    <button role="tab" aria-selected="false" data-p="resultados">2. Resultados de la clase</button>
+    <button role="tab" aria-selected="false" data-p="porque">3. ¿Por qué pasa esto?</button>
+  </nav>
+  <section class="card panel" id="p-apuestas" role="tabpanel">
+    <h2>¿Por qué caballo apuestan?</h2>
+    <p class="cap">Antes de la primera carrera, cada estudiante elige un caballo. Toquen un número para sumar un voto.</p>
+    <div class="chips" id="votos" style="margin-top:12px"></div>
+    <div class="acts" style="justify-content:flex-start"><button id="bVotosBorrar">Borrar las apuestas</button></div>
+  </section>
+  <section class="card panel" id="p-resultados" role="tabpanel" hidden>
+    <div class="cols">
+      <div><h2>Ganadores</h2><p class="cap">Carreras jugadas: <b id="nC">0</b></p><div class="bars" id="wins" style="margin-top:10px"></div></div>
+      <div><h2>Sumas que han salido</h2><p class="cap">Todas las tiradas: <b id="nTT">0</b>. La línea roja marca lo que se espera según la probabilidad.</p><div class="bars" id="freq" style="margin-top:10px"></div></div>
+    </div>
+    <div class="acts" style="justify-content:flex-start"><button id="bBorrarTodo">Borrar los resultados</button></div>
+  </section>
+  <section class="card panel" id="p-porque" role="tabpanel" hidden>
+    <h2>¿Por qué casi siempre gana el 7?</h2>
+    <p class="lead">Con dos dados hay 36 resultados igual de probables, pero las sumas no lo son: el 7 sale de 6 maneras y el 2, de una sola. El caballo 1 no puede moverse nunca, porque con dos dados la suma mínima es 2.</p>
+    <div class="acts" style="justify-content:flex-start"><button class="pri" id="bTabla" aria-expanded="false">Mostrar la tabla de los 36 casos</button></div>
+    <div class="cols" id="teoria" hidden style="margin-top:14px">
+      <div><div class="g36" id="g36"></div><p class="cap">Dado 1 en filas, dado 2 en columnas. Mismo color, misma suma.</p></div>
+      <div><div class="bars" id="teo"></div><p class="cap">Casos favorables de cada suma, de 36 posibles.</p></div>
+    </div>
+  </section>
+</main>
+<footer>© 2026 Alejandro Santana Sánchez · alejandro.sanchez@ulpgc.es · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a> · Desarrollado con ayuda de IA (Claude, Anthropic).</footer>
+<script>
+{
+const $ = s => document.querySelector(s);
+const N = 12, COLS = ['#7B5EA7', '#0F7C77', '#E4573F', '#0B3954', '#B5651D', '#C2185B', '#F2B705', '#1E88E5', '#6D4C41', '#2E7D32', '#5E35B1', '#00838F'];
+const CASOS = s => s < 2 || s > 12 ? 0 : 6 - Math.abs(7 - s);
+let meta = 6, pos = Array(N + 1).fill(0), tiradas = [], fin = false, auto = null;
+let votos = Array(N + 1).fill(0), wins = Array(N + 1).fill(0), freq = Array(13).fill(0), carreras = 0;
+const PIP = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[28, 26], [72, 26], [28, 50], [72, 50], [28, 74], [72, 74]] };
+const dieSvg = (el, n) => { el.innerHTML = `<rect x="4" y="4" width="92" height="92" rx="20" fill="#FFFDF7" stroke="#13293D" stroke-width="5"/>${n ? PIP[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#13293D"/>`).join('') : ''}`; el.classList.remove('roll'); void el.getBoundingClientRect(); requestAnimationFrame(() => el.classList.add('roll')); };
+function pista() {
+  let h = '';
+  for (let k = 1; k <= N; k++) { let marks = ''; for (let c = 1; c < meta; c++) marks += `<i style="left:${c / meta * 100}%"></i>`; h += `<div class="lane"><span class="num">${k}</span><div class="track">${marks}<span class="horse" id="h${k}" style="background:${COLS[k - 1]}">${k}</span></div><span class="flag" id="f${k}">0/${meta}</span></div>`; }
+  $('#pista').innerHTML = h; mover();
+}
+function mover() { for (let k = 1; k <= N; k++) { const el = $('#h' + k); el.style.left = `calc(${Math.min(pos[k], meta) / meta * 100}% - ${pos[k] >= meta ? 'clamp(30px,3.8vh,40px)' : '0px'})`; $('#f' + k).textContent = `${pos[k]}/${meta}`; } }
+function lanzar() {
+  if (fin) return; const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6), s = a + b;
+  dieSvg($('#d1'), a); dieSvg($('#d2'), b); pos[s]++; tiradas.push(s); freq[s]++;
+  $('#suma').innerHTML = `${a} + ${b} = <b>${s}</b> · avanza el caballo ${s}`;
+  $('#nT').textContent = tiradas.length; $('#log').innerHTML = tiradas.map(x => `<span>${x}</span>`).join(''); $('#log').scrollTop = 1e6;
+  mover();
+  if (pos[s] >= meta) { fin = true; wins[s]++; carreras++; $('#h' + s).classList.add('win'); $('#msg').className = 'msg win'; $('#msg').textContent = `¡Gana el caballo ${s} en ${tiradas.length} tiradas! ¿Quién había apostado por él?`; $('#bLanzar').disabled = true; $('#bAuto').disabled = true; parar(); }
+  resultados();
+}
+function parar() { clearInterval(auto); auto = null; $('#bAuto').textContent = 'Lanzar hasta que gane uno'; }
+function nueva() { parar(); pos = Array(N + 1).fill(0); tiradas = []; fin = false; $('#msg').className = 'msg'; $('#msg').textContent = ''; $('#suma').textContent = 'Pulsen «Lanzar» para empezar'; $('#nT').textContent = '0'; $('#log').innerHTML = ''; $('#bLanzar').disabled = false; $('#bAuto').disabled = false; dieSvg($('#d1'), 0); dieSvg($('#d2'), 0); pista(); }
+function barras(el, vals, from, esperado) {
+  const mx = Math.max(1, ...vals.slice(from), ...(esperado ? esperado.slice(from) : [0]));
+  let h = ''; for (let k = from; k <= 12; k++) { const v = vals[k], e = esperado ? esperado[k] : null; h += `<div class="bar"><b>${k}</b><i><em style="width:${v / mx * 100}%"></em>${e !== null ? `<u style="left:calc(${e / mx * 100}% - 1px)"></u>` : ''}</i><span>${v}${e !== null ? ` · esperado ${e.toLocaleString('es-ES', { maximumFractionDigits: 1 })}` : ''}</span></div>`; }
+  el.innerHTML = h;
+}
+function resultados() {
+  $('#nC').textContent = carreras; const tt = freq.reduce((a, b) => a + b, 0); $('#nTT').textContent = tt;
+  barras($('#wins'), wins, 1, null); barras($('#freq'), freq, 2, freq.map((_, k) => tt * CASOS(k) / 36));
+}
+function votar() { $('#votos').innerHTML = Array.from({ length: N }, (_, i) => `<button data-v="${i + 1}" aria-label="Caballo ${i + 1}: ${votos[i + 1]} votos"><b>${i + 1}</b><small>${votos[i + 1]} ${votos[i + 1] === 1 ? 'voto' : 'votos'}</small></button>`).join(''); }
+function teoria() {
+  const tint = s => `hsl(${140 - CASOS(s) * 20} 70% ${88 - CASOS(s) * 6}%)`;
+  let g = '<b></b>' + [1, 2, 3, 4, 5, 6].map(x => `<b>${x}</b>`).join(''); for (let a = 1; a <= 6; a++) { g += `<b>${a}</b>`; for (let b = 1; b <= 6; b++) g += `<span style="background:${tint(a + b)}">${a + b}</span>`; }
+  $('#g36').innerHTML = g;
+  let h = ''; for (let s = 1; s <= 12; s++) h += `<div class="bar"><b>${s}</b><i><em style="width:${CASOS(s) / 6 * 100}%;background:var(--coral)"></em></i><span>${CASOS(s)}/36${s === 1 ? ' · imposible' : ''}</span></div>`;
+  $('#teo').innerHTML = h;
+}
+$('#bLanzar').onclick = lanzar;
+$('#bAuto').onclick = () => { if (auto) return parar(); $('#bAuto').textContent = 'Parar'; auto = setInterval(() => { if (fin) return parar(); lanzar(); }, 420); };
+$('#bNueva').onclick = nueva;
+$('#meta').onchange = e => { meta = +e.target.value; nueva(); };
+$('#votos').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; votos[+b.dataset.v]++; votar(); });
+$('#bVotosBorrar').onclick = () => { votos = Array(N + 1).fill(0); votar(); };
+$('#bBorrarTodo').onclick = () => { wins = Array(N + 1).fill(0); freq = Array(13).fill(0); carreras = 0; resultados(); };
+$('#bTabla').onclick = () => { const t = $('#teoria'), open = t.hidden; t.hidden = !open; $('#bTabla').setAttribute('aria-expanded', open); $('#bTabla').textContent = open ? 'Ocultar la tabla' : 'Mostrar la tabla de los 36 casos'; };
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (!b) return; document.querySelectorAll('.tabs button').forEach(x => { x.setAttribute('aria-selected', x === b); $('#p-' + x.dataset.p).hidden = x !== b; }); });
+document.addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); lanzar(); } });
+pista(); votar(); resultados(); teoria(); dieSvg($('#d1'), 0); dieSvg($('#d2'), 0);
+}
+</script>
+</body>
+</html>

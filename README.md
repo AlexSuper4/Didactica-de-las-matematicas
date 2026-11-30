@@ -7,6 +7,9 @@ Recursos para el alumnado de los Grados en Educación Infantil y en Educación P
 - **Entrenador del azar · Primaria**: estadística y probabilidad para Didáctica de la Estadística y del Azar (4.º del Grado en Educación Primaria), con los problemas de clase y sus variaciones, encuestas y muestras, y el currículo de Canarias.  
   Web: https://alexsuper4.github.io/Didactica-de-las-matematicas/entrenador-azar-primaria/
 
+- **La carrera de caballos**: actividad para proyectar en clase con dos dados y doce caballos, que muestra por qué no todas las sumas son igual de probables.  
+  Web: https://alexsuper4.github.io/Didactica-de-las-matematicas/carrera-caballos/
+
 Los entrenadores funcionan en el navegador, sin registro. El progreso se guarda solo en el dispositivo de cada estudiante.
 
 ## Autoría y licencia
